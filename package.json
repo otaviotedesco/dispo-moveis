@@ -1,0 +1,55 @@
+{
+  "name": "bootcamp-treinos-api",
+  "version": "1.0.0",
+  "description": "API para o bootcamp de treinos do FSC",
+  "main": "index.js",
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "11.28.9",
+      "onFail": "download"
+    }
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "tsx --watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js"
+  },
+  "engines": {
+    "node": "24.x"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "24",
+    "eslint": "9.39.2",
+    "eslint-config-prettier": "10.1.8",
+    "eslint-plugin-simple-import-sort": "12.1.1",
+    "globals": "^17.5.0",
+    "prettier": "3.8.1",
+    "prisma": "7.4.0",
+    "tsx": "4.21.0",
+    "typescript": "5.9.3",
+    "typescript-eslint": "^8.58.2"
+  },
+  "dependencies": {
+    "@ai-sdk/openai": "2.0.143",
+    "@fastify/cors": "11.2.0",
+    "@fastify/swagger": "9.7.0",
+    "@fastify/swagger-ui": "5.2.5",
+    "@prisma/adapter-pg": "7.4.0",
+    "@prisma/client": "7.4.0",
+    "@scalar/fastify-api-reference": "1.44.20",
+    "ai": "6.0.336",
+    "better-auth": "1.4.21",
+    "dayjs": "^1.11.23",
+    "dotenv": "17.3.1",
+    "fastify": "5.7.4",
+    "fastify-type-provider-zod": "6.1.0",
+    "zod": "4.3.6"
+  },
+  "packageManager": "pnpm@11.28.9"
+}

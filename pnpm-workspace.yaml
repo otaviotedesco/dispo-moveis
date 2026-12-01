@@ -1,0 +1,19 @@
+# No pnpm 11 as configuracoes do proprio pnpm vivem aqui, em camelCase
+# (o .npmrc deixou de ser lido para elas).
+
+# Bloqueia o install se Node/pnpm estiverem fora do exigido.
+engineStrict: true
+
+# Nao falhar o install por causa de build scripts nao aprovados.
+strictDepBuilds: false
+
+# Sem isto, todo "pnpm exec" e "pnpm run" dispara um "pnpm install" implicito.
+verifyDepsBeforeRun: false
+
+# Alguns pacotes vieram do registry sem o campo "time".
+resolutionMode: highest
+
+allowBuilds:
+  "@prisma/engines": true
+  esbuild: true
+  prisma: true
