@@ -36,6 +36,7 @@
     "typescript-eslint": "^8.58.2"
   },
   "dependencies": {
+    "@ai-sdk/google": "3.0.152",
     "@ai-sdk/openai": "2.0.143",
     "@fastify/cors": "11.2.0",
     "@fastify/swagger": "9.7.0",

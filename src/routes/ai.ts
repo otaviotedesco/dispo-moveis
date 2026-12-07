@@ -1,10 +1,13 @@
+import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { createOpenAI } from "@ai-sdk/openai";
 import {
   convertToModelMessages,
+  createUIMessageStreamResponse,
   stepCountIs,
   streamText,
   tool,
   type UIMessage,
+  type UIMessageChunk,
 } from "ai";
 import { fromNodeHeaders } from "better-auth/node";
 import { FastifyInstance, FastifyReply } from "fastify";
@@ -68,9 +71,32 @@ const SYSTEM_PROMPT = `Você é um personal trainer virtual especialista em mont
 - Alterne entre as duas opções da categoria para variar.
 - Dias de descanso usam uma imagem da categoria de superior.`;
 
-const openai = createOpenAI({
-  baseURL: process.env.OPENAI_BASE_URL,
-});
+const selectChatModel = () => {
+  if (process.env.AI_PROVIDER === "google") {
+    const google = createGoogleGenerativeAI({
+      apiKey: process.env.GEMINI_API_KEY,
+    });
+    return google(process.env.AI_MODEL || "gemini-3.5-flash");
+  }
+  const openai = createOpenAI({
+    baseURL: process.env.OPENAI_BASE_URL,
+  });
+  return openai.chat(process.env.AI_MODEL || "gpt-5-mini");
+};
+
+const removeToolOutputMetadata = () =>
+  new TransformStream<UIMessageChunk, UIMessageChunk>({
+    transform: (chunk, controller) => {
+      if (
+        chunk.type !== "tool-output-available" &&
+        chunk.type !== "tool-output-error"
+      ) {
+        controller.enqueue(chunk);
+        return;
+      }
+      controller.enqueue({ ...chunk, providerMetadata: undefined });
+    },
+  });
 
 export const aiRoutes = async (app: FastifyInstance) => {
   app.withTypeProvider<ZodTypeProvider>().route({
@@ -164,18 +190,24 @@ export const aiRoutes = async (app: FastifyInstance) => {
 
         const messages = await convertToModelMessages(
           request.body.messages as UIMessage[],
-          { tools },
+          { tools, ignoreIncompleteToolCalls: true },
         );
 
         const result = streamText({
-          model: openai.chat("gpt-5-mini"),
+          model: selectChatModel(),
           system: SYSTEM_PROMPT,
           messages,
           tools,
           stopWhen: stepCountIs(5),
         });
 
-        return (reply as FastifyReply).send(result.toUIMessageStreamResponse());
+        return (reply as FastifyReply).send(
+          createUIMessageStreamResponse({
+            stream: result
+              .toUIMessageStream()
+              .pipeThrough(removeToolOutputMetadata()),
+          }),
+        );
       } catch (error) {
         app.log.error(error);
         return reply.status(500).send({
