@@ -5,9 +5,23 @@ Este README é igual nos dois repositórios do bootcamp (os comandos partem da p
 - `bootcamp-treinos-api` — API Fastify + Prisma + better-auth
 - `bootcamp-treinos-frontend` — front-end Next.js 16
 
+## Para quem vai avaliar
+
+1. Pré-requisitos: Node.js 24, Docker Desktop e pnpm 11.28.9 (`corepack enable`, o pnpm certo é baixado pelo `packageManager`).
+2. Clone os dois repositórios lado a lado. O repositório da API se chama `dispo-moveis`, então clone-o com o nome da pasta usada aqui:
+
+   ```powershell
+   git clone https://github.com/otaviotedesco/dispo-moveis.git bootcamp-treinos-api
+   git clone https://github.com/otaviotedesco/bootcamp-treinos-frontend.git
+   ```
+
+3. Siga o passo a passo abaixo, criando os `.env` a partir dos `.env.example` com as suas próprias credenciais. Nenhum segredo real está versionado.
+4. Sem credenciais do Google, deixe `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` vazios na API e `NEXT_PUBLIC_GOOGLE_OAUTH_ENABLED=false` no front: a tela de login passa a oferecer cadastro e login por e-mail e senha.
+5. O chat com IA precisa de uma chave do Gemini (gratuita no [Google AI Studio](https://aistudio.google.com/apikey)) em `GEMINI_API_KEY`.
+
 ## Portas usadas (diferentes do roteiro)
 
-Nesta máquina, as portas padrão do roteiro estão ocupadas por outro projeto (`app-esplanada`), que deve continuar rodando como está. Por isso o FIT.AI usa portas secundárias:
+Na máquina de desenvolvimento, as portas padrão do roteiro estavam ocupadas por outro projeto. Por isso o FIT.AI usa portas secundárias:
 
 | Serviço | Roteiro | **Usada aqui** | Onde está configurado |
 |---|---|---|---|
@@ -19,11 +33,11 @@ Consequências na configuração:
 
 - A API libera CORS e `trustedOrigins` do better-auth para `WEB_APP_BASE_URL=http://localhost:3001`.
 - O login com Google volta para `http://localhost:3001` (`callbackURL = NEXT_PUBLIC_BASE_URL`).
-- O OAuth do Google continua apontando para a API na 8080:
+- Ao criar as suas credenciais OAuth (tipo "Aplicativo da Web") no Google Cloud, use a API na 8080:
   - Authorized JavaScript origins: `http://localhost:8080`
   - Authorized redirect URI: `http://localhost:8080/api/auth/callback/google`
 
-Se um dia o `app-esplanada` for desligado e você quiser voltar às portas do roteiro, altere os quatro pontos da tabela (front 3000, banco 5433) e reinicie API e front.
+Para voltar às portas do roteiro, altere os quatro pontos da tabela (front 3000, banco 5433) e reinicie API e front.
 
 ## Passo a passo
 
@@ -56,7 +70,9 @@ Variáveis da API (`bootcamp-treinos-api/.env`):
 | `WEB_APP_BASE_URL` | `http://localhost:3001` |
 | `BETTER_AUTH_SECRET` | segredo aleatório (`node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`) |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | credenciais do Google Cloud (passo 5.1 do roteiro) |
-| `OPENAI_API_KEY` | chave da OpenAI para o chat (ou troque para Gemini, passo 15 do roteiro) |
+| `AI_PROVIDER` / `AI_MODEL` | `google` / `gemini-3.5-flash` (para usar OpenAI: `openai` e um modelo da OpenAI) |
+| `GEMINI_API_KEY` | chave do Gemini para o chat (Google AI Studio) |
+| `OPENAI_API_KEY` | só quando `AI_PROVIDER=openai` |
 
 Verificação: `http://localhost:8080/docs` e `http://localhost:8080/swagger.json`.
 
@@ -81,7 +97,7 @@ Variáveis do front (`bootcamp-treinos-frontend/.env`):
 
 ## Dados de teste sem a IA
 
-Enquanto o chat não tiver chave de IA, dá para liberar as telas de um usuário já cadastrado com:
+Sem chave de IA, dá para liberar as telas de um usuário já cadastrado com:
 
 ```powershell
 cd bootcamp-treinos-api
